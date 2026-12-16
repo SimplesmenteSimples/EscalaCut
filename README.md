@@ -1,30 +1,78 @@
-# EscalaCut 2.2 — Plugin Adobe Premiere Pro
+# EscalaCut
 
-Plugin profissional para **Adobe Premiere Pro** que realiza a decupagem automática guiada pelo roteiro ou **corte rápido somente de silêncios** **diretamente na sua sequência atual** (preservando projetos com sequências padronizadas, V2/V3, trilhas de áudio, templates e adjustment layers).
+**Automatic, script-guided footage breakdown for Adobe Premiere Pro.**
 
----
+EscalaCut analyzes your raw takes, transcribes the speech, matches it against your script, and builds the breakdown directly in your current sequence — keeping the last valid take of each line, cutting silences, and flagging the exact moments where the spoken words diverge from the script.
 
-## Como Instalar em Qualquer PC Windows (Sem Bloqueio do Windows Defender)
-
-O plugin é distribuído no formato oficial da Adobe (**`EscalaCut_2.2.zxp`**) — sem scripts `.bat` nem `.ps1`:
-
-1. Baixe e abra o instalador gratuito de extensões Adobe **[aescripts + aeplugins ZXP Installer](https://aescripts.com/learn/zxp-installer/)** (ou **Anastasiy's Extension Manager**).
-2. Arraste o arquivo **`EscalaCut_2.2.zxp`** para dentro do ZXP Installer e aguarde concluir.
-3. Feche e abra o **Adobe Premiere Pro** e acesse:
-   **Janela (Window) > Extensões (Extensions) > EscalaCut 2.2**.
-4. **Apenas na primeira vez em um PC novo**: clique no botão **"Instalar Motor IA"** que aparece no topo do painel.
-   - Configura automaticamente **Python 3.12 oficial assinado (Python.org)** (100% compatível com o Controle Inteligente de Aplicativos do Windows 11), decodificador integrado **PyAV**, aceleração **NVIDIA CUDA 12** (quando houver placa NVIDIA) e o modelo **Whisper `large-v3-turbo`** na pasta local do usuário (`%LOCALAPPDATA%\EscalaCut\runtime`), sem precisar de privilégios de Administrador e sem baixar executáveis FFmpeg sem verificação.
-   - Opcionalmente, você pode selecionar um **`ffmpeg.exe`** próprio e verificado no campo **Decodificador / FFmpeg** dentro do painel (ex.: `C:\ffmpeg\bin\ffmpeg.exe`).
-   - Depois de concluído uma única vez, o card de configuração desaparece automaticamente e o plugin fica pronto para uso imediato.
+> Built by a video editor, for video editors: the workflow rules come from real editing work, not from a spec sheet.
 
 ---
 
-## Principais Recursos
+## Why
 
-- **Organização Automática de Takes pelo Roteiro (Multi-Clipe + Fora de Ordem)**: analise 1 ou vários clipes/takes de uma vez na timeline, descarte testes e regravações antigas e monte automaticamente todos os cortes na ordem exata do roteiro.
-- **Decupagem Direta na Sequência Atual (In-Place)**: substitui apenas os clipes brutos alvo na faixa principal, preservando todas as demais camadas do seu projeto padrão.
-- **Transcrição Isolada por Ilha Acústica (`large-v3-turbo` GPU FP16)**: transcreve cada bloco de fala independentemente, eliminando a supressão de repetições finais.
-- **Última Repetição Garantida**: descarta testes/treinos, erros no meio de frases, repetições de sub-frases e frases cortadas por silêncio, mantendo sempre a última versão válida.
-- **Corte Obrigatório de Silêncios (`< -38 dB` / `>= 0,30s`)**: varredura RMS de alta resolução (`10ms`) diretamente na forma de onda.
-- **Marcadores Vermelhos de Divergência do Roteiro**: marca o segundo exato na timeline se a fala final divergir do roteiro (com clique no painel para pular direto ao ponto).
-- **Botões Explicativos (`?`)**: todas as opções e botões possuem explicação integrada dentro do próprio painel.
+Breaking down footage (*decupagem*) is one of the slowest parts of editing. You watch every take, hunt for the version of each line that matches the script, discard false starts and repeated attempts, cut the silences, and only then does the real edit begin.
+
+EscalaCut automates that first pass, guided by the script you already have.
+
+## Features
+
+- **Script-guided take organization (multi-clip, out of order)** — Analyze one or several clips/takes at once; EscalaCut discards tests and old retakes and assembles the cuts in the exact order of the script.
+- **In-place breakdown** — Works directly in your current sequence, replacing only the raw clips on the main track and preserving everything else: standardized sequences, V2/V3 tracks, audio tracks, templates, and adjustment layers.
+- **Silence-only mode** — A fast mode that only cuts silences, for when you don't have a script.
+- **Mandatory silence cutting** — High-resolution RMS scan (10 ms) directly on the waveform, cutting silences below −38 dB lasting 0.30 s or more.
+- **"Last valid take" rule** — Discards warm-ups, mid-sentence mistakes, repeated sub-phrases, and lines cut off by silence, always keeping the last valid version of each line.
+- **Isolated transcription per speech island** — Each speech block is transcribed independently with Whisper `large-v3-turbo` (GPU FP16 when available), avoiding the suppression of final repetitions.
+- **Script-divergence markers** — Red markers pinpoint the exact second in the timeline where the final speech diverges from the script; click in the panel to jump straight to that moment.
+- **Self-explaining UI** — Every option and button has a built-in explanation (`?`) inside the panel.
+
+## Installation (Windows)
+
+EscalaCut is distributed as an official Adobe extension package (`.zxp`) — no `.bat` or `.ps1` scripts.
+
+1. Download the latest `EscalaCut_x.x.zxp` from the [Releases](../../releases) page.
+2. Install it with a free ZXP installer, such as the [aescripts + aeplugins ZXP Installer](https://aescripts.com/learn/zxp-installer/) or Anastasiy's Extension Manager, by dragging the `.zxp` file into it.
+3. Restart Adobe Premiere Pro and open **Window > Extensions > EscalaCut**.
+4. **First run on a new PC only:** click **"Install AI Engine"** at the top of the panel. It automatically sets up official signed Python 3.12, the integrated PyAV decoder, NVIDIA CUDA 12 acceleration (when an NVIDIA GPU is present), and the Whisper `large-v3-turbo` model in your local user folder (`%LOCALAPPDATA%\EscalaCut\runtime`) — no administrator privileges required. Optionally, you can point the panel to your own verified `ffmpeg.exe`. After this one-time setup, the configuration card disappears and the plugin is ready to use.
+
+## How it works
+
+```
+Premiere Pro
+└── CEP panel (HTML / CSS / JavaScript)        ← user interface
+    └── ExtendScript host (index.jsx)          ← reads and edits the sequence
+        └── Python engine (decupador_engine.py)
+            ├── faster-whisper (large-v3-turbo) ← speech transcription
+            ├── PyAV                            ← audio decoding
+            └── RMS waveform scan               ← silence detection
+```
+
+1. You provide the script and select the raw clips in your sequence.
+2. The Python engine transcribes each speech block and scans the waveform for silences.
+3. The transcription is matched against the script to decide which take of each line survives — always the last valid one.
+4. The ExtendScript host applies the cuts in place in your sequence and adds divergence markers where the speech doesn't match the script.
+
+## Built with
+
+- **Adobe CEP** panel — HTML, CSS, JavaScript
+- **ExtendScript** — Premiere Pro host scripting
+- **Python** — breakdown engine
+- **[faster-whisper](https://github.com/SYSTRAN/faster-whisper)** — Whisper `large-v3-turbo` transcription, with NVIDIA CUDA acceleration when available
+- **PyAV** — media decoding
+- **NumPy** — waveform analysis
+
+## Version history
+
+Actively iterated based on real editing workflow needs:
+
+- **v2.1** — Current release.
+- **v1.6 – v2.0** — Earlier iterations, available in [Releases](../../releases).
+
+## About the author
+
+I'm **Lorenzo**, a video editor and Information & Communication Technologies undergraduate at the Federal University of Santa Catarina (UFSC), Brazil. I build tools for creative workflows — EscalaCut exists because I needed it in my own editing work.
+
+- GitHub: [@SimplesmenteSimples](https://github.com/SimplesmenteSimples)
+
+## A note on AI
+
+EscalaCut was designed, specified, tested, and iterated by me, based on my experience as a video editor. The code was generated with AI assistance under my direction. I'm currently studying and refactoring the codebase to deepen my own programming fundamentals — the product decisions, workflow rules, and quality bar are mine.
