@@ -73,6 +73,11 @@ I'm **Lorenzo**, a video editor and Information & Communication Technologies und
 
 - GitHub: [@SimplesmenteSimples](https://github.com/SimplesmenteSimples)
 
+
+The plugin is full open source, modify as you want.
+BUT
+DO NOT Sell or Monetize in any way, the plugin is meant to be free.
+
 ## A note on AI
 
 EscalaCut was designed, specified, tested, and iterated by me, based on my experience as a video editor. The code was generated with AI assistance under my direction. I'm currently studying and refactoring the codebase to deepen my own programming fundamentals — the product decisions, workflow rules, and quality bar are mine.
