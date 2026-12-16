@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>EscalaCut 2.2</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Cabeçalho Minimalista -->
+        <header class="app-header">
+            <div class="brand-group">
+                <img src="logo.png" alt="EscalaCut" class="brand-logo">
+                <div class="brand-text">
+                    <div class="brand-title-row">
+                        <h1>EscalaCut</h1>
+                        <span id="appVersionPill" class="version-pill">2.2</span>
+                    </div>
+                    <p id="headerSubtitle" class="subtitle">Decupagem guiada por roteiro</p>
+                </div>
+            </div>
+            <div class="header-right-actions">
+                <div class="split-pill split-pill-header">
+                    <button id="btnCheckUpdate" type="button" class="split-main" title="Buscar e baixar atualizações no GitHub">
+                        <svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true">
+                            <polyline points="23 4 23 10 17 10"/>
+                            <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>
+                        </svg>
+                        <span class="update-btn-label">Atualizar</span>
+                    </button>
+                    <button type="button" class="split-help help-btn" data-help="btnCheckUpdate" aria-label="Explicação do botão Atualizar" title="O que faz o botão Atualizar?">
+                        <svg class="svg-icon svg-help-xs" viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M9.5 9.25a2.5 2.5 0 0 1 4.88.8c0 1.65-2.38 2.1-2.38 3.45"/>
+                            <line x1="12" y1="17" x2="12.01" y2="17"/>
+                        </svg>
+                    </button>
+                </div>
+                <button type="button" class="help-btn help-btn-header help-btn-icon-only" data-help="overview" aria-label="Como usar o EscalaCut 2.2" title="Como usar o EscalaCut 2.2">
+                    <svg class="svg-icon svg-help" viewBox="0 0 24 24" aria-hidden="true">
+                        <circle cx="12" cy="12" r="9"/>
+                        <path d="M9.5 9.25a2.5 2.5 0 0 1 4.88.8c0 1.65-2.38 2.1-2.38 3.45"/>
+                        <line x1="12" y1="17" x2="12.01" y2="17"/>
+                    </svg>
+                </button>
+            </div>
+        </header>
+
+        <!-- Card de Atualização (exibido ao clicar em Atualizar) -->
+        <section id="updateCard" class="card card-update hidden">
+            <div class="update-top">
+                <div class="update-title-wrap">
+                    <svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <polyline points="23 4 23 10 17 10"/>
+                        <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>
+                    </svg>
+                    <span id="updateTitle" class="card-title">Verificando atualizações...</span>
+                </div>
+                <button id="btnCloseUpdateCard" type="button" class="help-popover-close" aria-label="Fechar aviso de atualização">
+                    <svg class="svg-icon svg-xs" viewBox="0 0 24 24" aria-hidden="true">
+                        <line x1="18" y1="6" x2="6" y2="18"/>
+                        <line x1="6" y1="6" x2="18" y2="18"/>
+                    </svg>
+                </button>
+            </div>
+            <p id="updateMessage" class="setup-subtitle">Consultando o repositório oficial no GitHub...</p>
+            <div id="updateProgressWrap" class="setup-progress-wrap hidden">
+                <div class="progress-info">
+                    <span id="updateProgressMsg">Baixando...</span>
+                    <span id="updateProgressPct">0%</span>
+                </div>
+                <div class="progress-bar-bg">
+                    <div id="updateProgressFill" class="progress-bar-fill" style="width: 0%;"></div>
+                </div>
+            </div>
+            <div id="updateActionsRow" class="update-actions-row hidden">
+                <button id="btnOpenDownloadedUpdate" type="button" class="btn-update-secondary hidden">Abrir na Pasta</button>
+                <button id="btnReloadPanel" type="button" class="btn-update-primary hidden">Recarregar Painel</button>
+            </div>
+        </section>
+
+        <!-- Card 0: Configuração Inicial do Motor IA (exibido automaticamente apenas na 1ª vez) -->
+        <section id="setupCard" class="card card-setup hidden">
+            <div class="setup-top">
+                <div class="setup-icon-wrap">
+                    <svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                        <polyline points="7 10 12 15 17 10"/>
+                        <line x1="12" y1="15" x2="12" y2="3"/>
+                    </svg>
+                </div>
+                <div class="setup-text">
+                    <div class="label-with-help">
+                        <span class="card-title">Configuração Inicial (1ª vez)</span>
+                        <button type="button" class="help-btn" data-help="setupRuntime" aria-label="Explicação da Configuração Inicial" title="O que a configuração inicial instala?">
+                            <svg class="svg-icon svg-help" viewBox="0 0 24 24" aria-hidden="true">
+                                <circle cx="12" cy="12" r="9"/>
+                                <path d="M9.5 9.25a2.5 2.5 0 0 1 4.88.8c0 1.65-2.38 2.1-2.38 3.45"/>
+                                <line x1="12" y1="17" x2="12.01" y2="17"/>
+                            </svg>
+                        </button>
+                    </div>
+                    <p id="setupSubtitle" class="setup-subtitle">Instala automaticamente Python 3.12 oficial assinado, GPU NVIDIA (se houver), decodificador de áudio PyAV e Whisper isolados neste PC.</p>
+                </div>
+            </div>
+            <button id="btnInstallRuntime" type="button" class="btn-setup">
+                <svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                    <polyline points="7 10 12 15 17 10"/>
+                    <line x1="12" y1="15" x2="12" y2="3"/>
+                </svg>
+                <span>Instalar Motor IA</span>
+            </button>
+            <div id="setupProgressWrap" class="setup-progress-wrap hidden">
+                <div class="progress-info">
+                    <span id="setupProgressMsg">Preparando...</span>
+                    <span id="setupProgressPct">0%</span>
+                </div>
+                <div class="progress-bar-bg">
+                    <div id="setupProgressFill" class="progress-bar-fill" style="width: 0%;"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Card Modo: Ativar Corte Guiado por Roteiro vs Somente Silêncios -->
+        <section class="card card-grouped">
+            <input type="checkbox" id="useScriptMode" class="sr-only" aria-hidden="true" tabindex="-1" checked>
+            <div class="setting-row">
+                <div class="setting-label-group">
+                    <div class="label-with-help">
+                        <span class="setting-name">Corte por Roteiro</span>
+                        <button type="button" class="help-btn" data-help="useScriptMode" aria-label="Explicação sobre Corte por Roteiro" title="O que faz Corte por Roteiro?">
+                            <svg class="svg-icon svg-help" viewBox="0 0 24 24" aria-hidden="true">
+                                <circle cx="12" cy="12" r="9"/>
+                                <path d="M9.5 9.25a2.5 2.5 0 0 1 4.88.8c0 1.65-2.38 2.1-2.38 3.45"/>
+                                <line x1="12" y1="17" x2="12.01" y2="17"/>
+                            </svg>
+                        </button>
+                    </div>
+                    <span id="lblScriptModeHint" class="setting-hint">IA + Roteiro + Silêncios</span>
+                </div>
+                <div class="segmented-control" role="radiogroup" aria-label="Corte guiado por roteiro" data-sync-checkbox="useScriptMode">
+                    <button type="button" class="seg-btn" data-value="false" title="Corta apenas silêncios sem usar roteiro">Desligado</button>
+                    <button type="button" class="seg-btn active" data-value="true" title="Usa o roteiro para escolher a última fala e cortar silêncios">Ativo</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Card 1: Roteiro -->
+        <section id="scriptCard" class="card card-script">
+            <div class="card-top-row">
+                <div class="card-title-stack">
+                    <div class="label-with-help">
+                        <label for="scriptInput" class="card-title">Roteiro</label>
+                        <button type="button" class="help-btn" data-help="script" aria-label="Explicação sobre o Roteiro" title="O que é o Roteiro?">
+                            <svg class="svg-icon svg-help" viewBox="0 0 24 24" aria-hidden="true">
+                                <circle cx="12" cy="12" r="9"/>
+                                <path d="M9.5 9.25a2.5 2.5 0 0 1 4.88.8c0 1.65-2.38 2.1-2.38 3.45"/>
+                                <line x1="12" y1="17" x2="12.01" y2="17"/>
+                            </svg>
+                        </button>
+                    </div>
+                    <span id="sentenceCounter" class="card-subtitle">0 frases detectadas no roteiro</span>
+                </div>
+                <div class="header-actions">
+                    <div class="split-pill">
+                        <button id="btnLoadTxt" type="button" class="split-main" title="Importar arquivo .txt">
+                            <svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                                <polyline points="14 2 14 8 20 8"/>
+                                <line x1="12" y1="18" x2="12" y2="12"/>
+                                <polyline points="9 15 12 12 15 15"/>
+                            </svg>
+                            <span>TXT</span>
+                        </button>
+                        <button type="button" class="split-help help-btn" data-help="btnLoadTxt" aria-label="Explicação do botão Importar TXT" title="Para que serve Importar TXT?">
+                            <svg class="svg-icon svg-help-xs" viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M9.5 9.25a2.5 2.5 0 0 1 4.88.8c0 1.65-2.38 2.1-2.38 3.45"/>
+                                <line x1="12" y1="17" x2="12.01" y2="17"/>
+                            </svg>
+                        </button>
+                    </div>
+
+                    <div class="split-pill">
+                        <button id="btnClearScript" type="button" class="split-main split-icon-only" title="Limpar roteiro" aria-label="Limpar roteiro">
+                            <svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true">
+                                <polyline points="3 6 5 6 21 6"/>
+                                <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
+                                <path d="M10 11v6"/>
+                                <path d="M14 11v6"/>
+                                <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/>
+                            </svg>
+                        </button>
+                        <button type="button" class="split-help help-btn" data-help="btnClearScript" aria-label="Explicação do botão Limpar" title="Para que serve Limpar?">
+                            <svg class="svg-icon svg-help-xs" viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M9.5 9.25a2.5 2.5 0 0 1 4.88.8c0 1.65-2.38 2.1-2.38 3.45"/>
+                                <line x1="12" y1="17" x2="12.01" y2="17"/>
+                            </svg>
+                        </button>
+                    </div>
+                    <input type="file" id="fileInputTxt" accept=".txt" style="display: none;">
+                </div>
+            </div>
+
+            <textarea id="scriptInput" rows="6" placeholder="Cole aqui o roteiro que o ator deve seguir..."></textarea>
+        </section>
+
+        <!-- Card 2: Lista Agrupada de Configurações -->
+        <section class="card card-grouped">
+            <!-- Controles nativos ocultos (compatibilidade 100% com o motor) -->
+            <select id="whisperModel" class="sr-only" aria-hidden="true" tabindex="-1">
+                <option value="large-v3-turbo" selected>Large-v3-Turbo</option>
+                <option value="large-v3">Large-v3</option>
+                <option value="medium">Medium</option>
+                <option value="small">Small</option>
+            </select>
+            <select id="languageSelect" class="sr-only" aria-hidden="true" tabindex="-1">
+                <option value="pt" selected>Português (Brasil)</option>
+                <option value="en">Inglês</option>
+                <option value="es">Espanhol</option>
+                <option value="auto">Automático</option>
+            </select>
+            <input type="checkbox" id="cutInternalSilences" class="sr-only" aria-hidden="true" tabindex="-1" checked>
+            <input type="checkbox" id="organizeByScript" class="sr-only" aria-hidden="true" tabindex="-1" checked>
+
+            <!-- Linha 1: Modelo Whisper -->
+            <div class="setting-row" data-script-only="true">
+                <div class="setting-label-group">
+                    <div class="label-with-help">
+                        <span class="setting-name">Modelo IA</span>
+                        <button type="button" class="help-btn" data-help="whisperModel" aria-label="Explicação sobre Modelo IA" title="O que faz o Modelo IA?">
+                            <svg class="svg-icon svg-help" viewBox="0 0 24 24" aria-hidden="true">
+                                <circle cx="12" cy="12" r="9"/>
+                                <path d="M9.5 9.25a2.5 2.5 0 0 1 4.88.8c0 1.65-2.38 2.1-2.38 3.45"/>
+                                <line x1="12" y1="17" x2="12.01" y2="17"/>
+                            </svg>
+                        </button>
+                    </div>
+                    <span id="lblWhisperDesc" class="setting-hint">Large-v3-Turbo</span>
+                </div>
+                <div class="segmented-control" role="radiogroup" aria-label="Modelo Whisper" data-sync-select="whisperModel">
+                    <button type="button" class="seg-btn active" data-value="large-v3-turbo" data-desc="Large-v3-Turbo" title="Large-v3-Turbo (Recomendado - Rápido + Máx. Precisão)">Turbo</button>
+                    <button type="button" class="seg-btn" data-value="large-v3" data-desc="Large-v3" title="Large-v3 (Máxima Precisão - Mais Lento)">V3</button>
+                    <button type="button" class="seg-btn" data-value="medium" data-desc="Medium" title="Medium (Equilibrado)">Med</button>
+                    <button type="button" class="seg-btn" data-value="small" data-desc="Small" title="Small (Leve)">Small</button>
+                </div>
+            </div>
+
+            <!-- Linha 2: Idioma -->
+            <div class="setting-row" data-script-only="true">
+                <div class="setting-label-group">
+                    <div class="label-with-help">
+                        <span class="setting-name">Idioma</span>
+                        <button type="button" class="help-btn" data-help="languageSelect" aria-label="Explicação sobre Idioma" title="Para que serve o Idioma?">
+                            <svg class="svg-icon svg-help" viewBox="0 0 24 24" aria-hidden="true">
+                                <circle cx="12" cy="12" r="9"/>
+                                <path d="M9.5 9.25a2.5 2.5 0 0 1 4.88.8c0 1.65-2.38 2.1-2.38 3.45"/>
+                                <line x1="12" y1="17" x2="12.01" y2="17"/>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+                <div class="segmented-control" role="radiogroup" aria-label="Idioma da Fala" data-sync-select="languageSelect">
+                    <button type="button" class="seg-btn active" data-value="pt" title="Português (Brasil)">PT</button>
+                    <button type="button" class="seg-btn" data-value="en" title="Inglês">EN</button>
+                    <button type="button" class="seg-btn" data-value="es" title="Espanhol">ES</button>
+                    <button type="button" class="seg-btn" data-value="auto" title="Detectar Automático">Auto</button>
+                </div>
+            </div>
+
+            <!-- Linha 3: Silêncios Internos -->
+            <div class="setting-row">
+                <div class="setting-label-group">
+                    <div class="label-with-help">
+                        <span class="setting-name">Silêncio Interno</span>
+                        <button type="button" class="help-btn" data-help="cutInternalSilences" aria-label="Explicação sobre Silêncio Interno" title="O que faz Silêncio Interno?">
+                            <svg class="svg-icon svg-help" viewBox="0 0 24 24" aria-hidden="true">
+                                <circle cx="12" cy="12" r="9"/>
+                                <path d="M9.5 9.25a2.5 2.5 0 0 1 4.88.8c0 1.65-2.38 2.1-2.38 3.45"/>
+                                <line x1="12" y1="17" x2="12.01" y2="17"/>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+                <div class="segmented-control segmented-icons" role="radiogroup" aria-label="Corte de Silêncios Internos" data-sync-checkbox="cutInternalSilences">
+                    <button type="button" class="seg-btn" data-value="false" title="Manter silêncios internos" aria-label="Manter silêncios internos">
+                        <svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true">
+                            <circle cx="12" cy="12" r="9"/>
+                            <line x1="5.6" y1="5.6" x2="18.4" y2="18.4"/>
+                        </svg>
+                    </button>
+                    <button type="button" class="seg-btn active" data-value="true" title="Cortar obrigatoriamente silêncios internos" aria-label="Cortar silêncios internos">
+                        <svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true">
+                            <circle cx="6" cy="6" r="3"/>
+                            <circle cx="6" cy="18" r="3"/>
+                            <line x1="20" y1="4" x2="8.12" y2="15.88"/>
+                            <line x1="14.47" y1="14.48" x2="20" y2="20"/>
+                            <line x1="8.12" y1="8.12" x2="12" y2="12"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Linha 4: Organização dos Takes pelo Roteiro -->
+            <div class="setting-row" data-script-only="true">
+                <div class="setting-label-group">
+                    <div class="label-with-help">
+                        <span class="setting-name">Ordem Takes</span>
+                        <button type="button" class="help-btn" data-help="organizeByScript" aria-label="Explicação sobre Ordem dos Takes" title="O que faz Ordem Takes?">
+                            <svg class="svg-icon svg-help" viewBox="0 0 24 24" aria-hidden="true">
+                                <circle cx="12" cy="12" r="9"/>
+                                <path d="M9.5 9.25a2.5 2.5 0 0 1 4.88.8c0 1.65-2.38 2.1-2.38 3.45"/>
+                                <line x1="12" y1="17" x2="12.01" y2="17"/>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+                <div class="segmented-control" role="radiogroup" aria-label="Ordem dos Takes" data-sync-checkbox="organizeByScript">
+                    <button type="button" class="seg-btn" data-value="false" title="Mantém a ordem cronológica da gravação">Original</button>
+                    <button type="button" class="seg-btn active" data-value="true" title="Decupa múltiplos takes e organiza na ordem exata do roteiro">Roteiro</button>
+                </div>
+            </div>
+
+            <!-- Linha 4: Limiar de Silêncio -->
+            <div class="setting-row setting-row-slider">
+                <div class="slider-top">
+                    <div class="label-with-help">
+                        <label for="silenceThreshold" class="setting-name-inline">
+                            <svg class="svg-icon svg-muted" viewBox="0 0 24 24" aria-hidden="true">
+                                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+                                <line x1="23" y1="9" x2="17" y2="15"/>
+                                <line x1="17" y1="9" x2="23" y2="15"/>
+                            </svg>
+                            <span>Corte Silêncio</span>
+                        </label>
+                        <button type="button" class="help-btn" data-help="silenceThreshold" aria-label="Explicação sobre Corte Silêncio" title="O que faz Corte Silêncio?">
+                            <svg class="svg-icon svg-help" viewBox="0 0 24 24" aria-hidden="true">
+                                <circle cx="12" cy="12" r="9"/>
+                                <path d="M9.5 9.25a2.5 2.5 0 0 1 4.88.8c0 1.65-2.38 2.1-2.38 3.45"/>
+                                <line x1="12" y1="17" x2="12.01" y2="17"/>
+                            </svg>
+                        </button>
+                    </div>
+                    <span id="lblSilence" class="value-badge">-38 dB</span>
+                </div>
+                <input type="range" id="silenceThreshold" min="-55" max="-22" step="1" value="-38">
+            </div>
+
+            <!-- Linha 5: Duração Mínima de Silêncio -->
+            <div class="setting-row setting-row-slider">
+                <div class="slider-top">
+                    <div class="label-with-help">
+                        <label for="minSilenceSec" class="setting-name-inline">
+                            <svg class="svg-icon svg-muted" viewBox="0 0 24 24" aria-hidden="true">
+                                <circle cx="12" cy="12" r="9"/>
+                                <polyline points="12 7 12 12 15.5 14"/>
+                            </svg>
+                            <span>Silêncio Mínimo</span>
+                        </label>
+                        <button type="button" class="help-btn" data-help="minSilenceSec" aria-label="Explicação sobre Silêncio Mínimo" title="O que faz Silêncio Mínimo?">
+                            <svg class="svg-icon svg-help" viewBox="0 0 24 24" aria-hidden="true">
+                                <circle cx="12" cy="12" r="9"/>
+                                <path d="M9.5 9.25a2.5 2.5 0 0 1 4.88.8c0 1.65-2.38 2.1-2.38 3.45"/>
+                                <line x1="12" y1="17" x2="12.01" y2="17"/>
+                            </svg>
+                        </button>
+                    </div>
+                    <span id="lblMinSilence" class="value-badge">0.30s</span>
+                </div>
+                <input type="range" id="minSilenceSec" min="0.15" max="1.00" step="0.05" value="0.30">
+            </div>
+
+            <!-- Linha 8: Filtro de Fala Baixa / Treino -->
+            <div class="setting-row setting-row-slider" data-script-only="true">
+                <div class="slider-top">
+                    <div class="label-with-help">
+                        <label for="lowVoiceDrop" class="setting-name-inline">
+                            <svg class="svg-icon svg-muted" viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
+                                <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+                                <line x1="12" y1="19" x2="12" y2="23"/>
+                                <line x1="8" y1="23" x2="16" y2="23"/>
+                            </svg>
+                            <span>Filtro Fala Baixa</span>
+                        </label>
+                        <button type="button" class="help-btn" data-help="lowVoiceDrop" aria-label="Explicação sobre Filtro Fala Baixa" title="O que faz Filtro Fala Baixa?">
+                            <svg class="svg-icon svg-help" viewBox="0 0 24 24" aria-hidden="true">
+                                <circle cx="12" cy="12" r="9"/>
+                                <path d="M9.5 9.25a2.5 2.5 0 0 1 4.88.8c0 1.65-2.38 2.1-2.38 3.45"/>
+                                <line x1="12" y1="17" x2="12.01" y2="17"/>
+                            </svg>
+                        </button>
+                    </div>
+                    <span id="lblLowVoice" class="value-badge">-6.0 dB</span>
+                </div>
+                <input type="range" id="lowVoiceDrop" min="3.5" max="14" step="0.5" value="6.0">
+            </div>
+
+            <!-- Linha 9: Sensibilidade de Divergência -->
+            <div class="setting-row setting-row-slider" data-script-only="true">
+                <div class="slider-top">
+                    <div class="label-with-help">
+                        <label for="divergenceThreshold" class="setting-name-inline">
+                            <svg class="svg-icon svg-muted" viewBox="0 0 24 24" aria-hidden="true">
+                                <circle cx="12" cy="12" r="9"/>
+                                <line x1="12" y1="8" x2="12" y2="12"/>
+                                <line x1="12" y1="16" x2="12.01" y2="16"/>
+                            </svg>
+                            <span>Aviso Roteiro</span>
+                        </label>
+                        <button type="button" class="help-btn" data-help="divergenceThreshold" aria-label="Explicação sobre Aviso Roteiro" title="O que faz Aviso Roteiro?">
+                            <svg class="svg-icon svg-help" viewBox="0 0 24 24" aria-hidden="true">
+                                <circle cx="12" cy="12" r="9"/>
+                                <path d="M9.5 9.25a2.5 2.5 0 0 1 4.88.8c0 1.65-2.38 2.1-2.38 3.45"/>
+                                <line x1="12" y1="17" x2="12.01" y2="17"/>
+                            </svg>
+                        </button>
+                    </div>
+                    <span id="lblDivergence" class="value-badge">85%</span>
+                </div>
+                <input type="range" id="divergenceThreshold" min="70" max="96" step="1" value="85">
+            </div>
+
+            <!-- Caminho Opcional do FFmpeg -->
+            <div class="ffmpeg-row">
+                <div class="ffmpeg-row-top">
+                    <div class="label-with-help">
+                        <span class="setting-name">Decodificador / FFmpeg</span>
+                        <button type="button" class="help-btn" data-help="ffmpegPath" aria-label="Explicação sobre o caminho do FFmpeg" title="Como configurar o FFmpeg sem bloqueios?">
+                            <svg class="svg-icon svg-help" viewBox="0 0 24 24" aria-hidden="true">
+                                <circle cx="12" cy="12" r="9"/>
+                                <path d="M9.5 9.25a2.5 2.5 0 0 1 4.88.8c0 1.65-2.38 2.1-2.38 3.45"/>
+                                <line x1="12" y1="17" x2="12.01" y2="17"/>
+                            </svg>
+                        </button>
+                    </div>
+                    <div class="ffmpeg-actions">
+                        <button id="btnSelectFfmpeg" type="button" class="btn-mini" title="Selecionar arquivo ffmpeg.exe confiável">Selecionar</button>
+                        <button id="btnClearFfmpeg" type="button" class="btn-mini btn-mini-muted hidden" title="Voltar para o modo Automático (PyAV integrado)">Limpar</button>
+                    </div>
+                </div>
+                <div id="lblFfmpegPath" class="ffmpeg-path-display" title="Automático (PyAV integrado)">Automático (PyAV integrado)</div>
+                <input type="file" id="fileInputFfmpeg" accept=".exe" style="display: none;">
+            </div>
+        </section>
+
+        <!-- Legenda Sutil -->
+        <div class="legend-row">
+            <span class="legend-item">
+                <svg class="svg-icon svg-xs" viewBox="0 0 24 24" aria-hidden="true">
+                    <circle cx="12" cy="12" r="9"/>
+                    <line x1="5.6" y1="5.6" x2="18.4" y2="18.4"/>
+                </svg>
+                <span>Manter</span>
+            </span>
+            <span class="legend-item">
+                <svg class="svg-icon svg-xs" viewBox="0 0 24 24" aria-hidden="true">
+                    <circle cx="6" cy="6" r="3"/>
+                    <circle cx="6" cy="18" r="3"/>
+                    <line x1="20" y1="4" x2="8.12" y2="15.88"/>
+                    <line x1="14.47" y1="14.48" x2="20" y2="20"/>
+                    <line x1="8.12" y1="8.12" x2="12" y2="12"/>
+                </svg>
+                <span>Cortar Silêncio</span>
+            </span>
+            <span class="legend-item">
+                <svg class="svg-icon svg-xs" viewBox="0 0 24 24" aria-hidden="true">
+                    <polygon points="12 2 2 7 12 12 22 7 12 2"/>
+                    <polyline points="2 17 12 22 22 17"/>
+                    <polyline points="2 12 12 17 22 12"/>
+                </svg>
+                <span>Sequência Atual</span>
+            </span>
+        </div>
+
+        <!-- Botão Principal + Botão Explicativo -->
+        <div class="action-bar">
+            <button id="btnRunDecupagem" type="button" class="btn-primary">
+                <svg class="svg-icon btn-icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <circle cx="6" cy="6" r="3"/>
+                    <circle cx="6" cy="18" r="3"/>
+                    <line x1="20" y1="4" x2="8.12" y2="15.88"/>
+                    <line x1="14.47" y1="14.48" x2="20" y2="20"/>
+                    <line x1="8.12" y1="8.12" x2="12" y2="12"/>
+                </svg>
+                <span id="btnRunLabel">Transcrever &amp; Decupar</span>
+            </button>
+            <button type="button" class="help-btn help-btn-cta" data-help="btnRunDecupagem" aria-label="Explicação do botão Transcrever e Decupar" title="O que acontece ao clicar em Transcrever & Decupar?">
+                <svg class="svg-icon svg-help-lg" viewBox="0 0 24 24" aria-hidden="true">
+                    <circle cx="12" cy="12" r="9"/>
+                    <path d="M9.5 9.25a2.5 2.5 0 0 1 4.88.8c0 1.65-2.38 2.1-2.38 3.45"/>
+                    <line x1="12" y1="17" x2="12.01" y2="17"/>
+                </svg>
+            </button>
+        </div>
+
+        <!-- Barra de Progresso -->
+        <div id="progressContainer" class="card progress-card hidden">
+            <div class="progress-info">
+                <span id="progressMessage">Iniciando...</span>
+                <div class="progress-right-group">
+                    <span id="progressPercent">0%</span>
+                    <button id="btnCancelDecupagem" type="button" class="btn-mini btn-mini-danger hidden" title="Cancelar transcrição em andamento">Cancelar</button>
+                </div>
+            </div>
+            <div class="progress-bar-bg">
+                <div id="progressBarFill" class="progress-bar-fill" style="width: 0%;"></div>
+            </div>
+        </div>
+
+        <!-- Seção de Resultados, Avisos de Divergência e Takes -->
+        <section id="resultsSection" class="card results-card hidden">
+            <div class="results-top-row">
+                <span class="card-title">Resultados</span>
+                <div class="results-help-group">
+                    <button type="button" class="help-btn help-btn-chip" data-help="tabWarnings" title="Explicação da aba Avisos">
+                        <span>Avisos</span>
+                        <svg class="svg-icon svg-help-xs" viewBox="0 0 24 24" aria-hidden="true">
+                            <circle cx="12" cy="12" r="9"/>
+                            <path d="M9.5 9.25a2.5 2.5 0 0 1 4.88.8c0 1.65-2.38 2.1-2.38 3.45"/>
+                            <line x1="12" y1="17" x2="12.01" y2="17"/>
+                        </svg>
+                    </button>
+                    <button type="button" class="help-btn help-btn-chip" data-help="tabSelected" title="Explicação da aba Cortes">
+                        <span>Cortes</span>
+                        <svg class="svg-icon svg-help-xs" viewBox="0 0 24 24" aria-hidden="true">
+                            <circle cx="12" cy="12" r="9"/>
+                            <path d="M9.5 9.25a2.5 2.5 0 0 1 4.88.8c0 1.65-2.38 2.1-2.38 3.45"/>
+                            <line x1="12" y1="17" x2="12.01" y2="17"/>
+                        </svg>
+                    </button>
+                    <button type="button" class="help-btn help-btn-chip" data-help="tabDiscarded" title="Explicação da aba Cortados">
+                        <span>Cortados</span>
+                        <svg class="svg-icon svg-help-xs" viewBox="0 0 24 24" aria-hidden="true">
+                            <circle cx="12" cy="12" r="9"/>
+                            <path d="M9.5 9.25a2.5 2.5 0 0 1 4.88.8c0 1.65-2.38 2.1-2.38 3.45"/>
+                            <line x1="12" y1="17" x2="12.01" y2="17"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <div class="tabs-header" role="tablist">
+                <button type="button" class="tab-btn active" data-tab="tabWarnings">
+                    <svg class="svg-icon svg-tab" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+                        <line x1="12" y1="9" x2="12" y2="13"/>
+                        <line x1="12" y1="17" x2="12.01" y2="17"/>
+                    </svg>
+                    <span>Avisos</span>
+                    <span id="countWarnings" class="tab-count">0</span>
+                </button>
+                <button type="button" class="tab-btn" data-tab="tabSelected">
+                    <svg class="svg-icon svg-tab" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+                        <polyline points="22 4 12 14.01 9 11.01"/>
+                    </svg>
+                    <span>Cortes</span>
+                    <span id="countSelected" class="tab-count">0</span>
+                </button>
+                <button type="button" class="tab-btn" data-tab="tabDiscarded">
+                    <svg class="svg-icon svg-tab" viewBox="0 0 24 24" aria-hidden="true">
+                        <polyline points="3 6 5 6 21 6"/>
+                        <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
+                        <path d="M10 11v6"/>
+                        <path d="M14 11v6"/>
+                    </svg>
+                    <span>Cortados</span>
+                    <span id="countDiscarded" class="tab-count">0</span>
+                </button>
+            </div>
+
+            <div id="summaryBanner" class="summary-banner"></div>
+
+            <div id="tabWarnings" class="tab-content active">
+                <div id="warningsList" class="items-list"></div>
+            </div>
+
+            <div id="tabSelected" class="tab-content">
+                <div id="selectedList" class="items-list"></div>
+            </div>
+
+            <div id="tabDiscarded" class="tab-content">
+                <div id="discardedList" class="items-list"></div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Popover Flutuante de Explicação (posicionado dinamicamente dentro da tela) -->
+    <div id="helpPopover" class="help-popover hidden" role="dialog" aria-live="polite">
+        <div class="help-popover-header">
+            <span id="helpPopoverTitle" class="help-popover-title"></span>
+            <button id="helpPopoverClose" type="button" class="help-popover-close" aria-label="Fechar explicação">
+                <svg class="svg-icon svg-xs" viewBox="0 0 24 24" aria-hidden="true">
+                    <line x1="18" y1="6" x2="6" y2="18"/>
+                    <line x1="6" y1="6" x2="18" y2="18"/>
+                </svg>
+            </button>
+        </div>
+        <div id="helpPopoverBody" class="help-popover-body"></div>
+    </div>
+
+    <script src="CSInterface.js"></script>
+    <script src="updater.js"></script>
+    <script src="main.js"></script>
+</body>
+</html>
