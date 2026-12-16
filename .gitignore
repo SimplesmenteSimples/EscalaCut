@@ -1,0 +1,64 @@
+# --- Pacote da extensão ---
+*.zxp
+META-INF/
+mimetype
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# --- Runtime e modelos baixados na instalação ---
+runtime/
+models/
+*.bin
+*.pt
+*.pth
+*.onnx
+ffmpeg.exe
+ffprobe.exe
+
+# --- Node / ferramentas de build, se forem usadas ---
+node_modules/
+dist/
+build/
+*.log
+npm-debug.log*
+
+# --- Segredos e configuração local ---
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+config.local.*
+settings.local.*
+
+# --- Adobe / mídia de teste ---
+*.prproj
+*.aep
+Adobe Premiere Pro Auto-Save/
+Media Cache/
+Media Cache Files/
+*.mp4
+*.mov
+*.mkv
+*.wav
+*.mp3
+!docs/demo.gif
+
+# --- Sistema operacional e editores ---
+.DS_Store
+Thumbs.db
+Desktop.ini
+.vscode/
+.idea/
+*.swp
+*~
